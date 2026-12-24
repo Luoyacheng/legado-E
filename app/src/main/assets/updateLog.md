@@ -4,6 +4,9 @@
 
 ## cronet版本: 128.0.6613.40
 
+**2026/12/25**
+- 升级agp依赖
+
 **2026/07/15**
 - 新增导出链接为口令、自动识别口令导入
 
@@ -87,9 +90,8 @@
 
 
 ## **必读**
-来源于fork仓库 [Luoyacheng/legado-E](https://github.com/Luoyacheng/legado-E)　  
-[查看实时详细日志](https://gitee.com/lyc486/legado/commits/main)　 
-
+[开源仓库 legado-E](https://github.com/Luoyacheng/legado-E)　  
+[详细改动日志](https://gitee.com/lyc486/legado-E/commits/main)　 
 【温馨提醒】 *更新前一定要做好备份，以免数据丢失！*  
 * 阅读只是一个转码工具，不提供内容，第一次安装app，需要自己手动导入书源。
 * 正文出现缺字漏字、内容缺失、排版错乱等情况，有可能是净化规则或简繁转换出现问题。

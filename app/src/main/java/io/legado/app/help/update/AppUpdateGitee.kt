@@ -28,9 +28,9 @@ object AppUpdateGitee : AppUpdate.AppUpdateInterface {
 
     private suspend fun getLatestRelease(): List<AppReleaseInfo> {
         val lastReleaseUrl = if (checkVariant.isBeta()) {
-            "https://gitee.com/api/v5/repos/lyc486/legado/releases/latest"
+            "https://gitee.com/api/v5/repos/lyc486/legado-E/releases/latest"
         } else {
-            "https://gitee.com/api/v5/repos/lyc486/legado/releases?page=1&per_page=3&direction=desc"
+            "https://gitee.com/api/v5/repos/lyc486/legado-E/releases?page=1&per_page=3&direction=desc"
         }
         val res = okHttpClient.newCallResponse {
             url(lastReleaseUrl)
