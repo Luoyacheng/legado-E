@@ -868,7 +868,13 @@
     <string name="export_file_name">導出文件名</string>
     <string name="reset">重置</string>
     <string name="null_url">url為空</string>
-    <string name="dict">字典</string>
+    <string name="dict">網絡辭典</string>
+    <string name="external_dict">應用辭典</string>
+    <string name="external_dict_empty">找不到可用的外部辭典應用</string>
+    <string name="external_dict_direct_launch">直接開啟預設應用</string>
+    <string name="external_dict_direct_launch_desc">關閉時點擊「應用辭典」彈出應用列表；開啟時直接開啟預設外部辭典</string>
+    <string name="external_dict_default_app">預設外部辭典</string>
+    <string name="external_dict_auto_default">自動（第一個可用）</string>
     <string name="unknown_error">未知錯誤</string>
     <string name="export_no_chapter_name">TXT不導出章節名</string>
     <string name="end">end</string>

@@ -97,7 +97,9 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.browser.WebViewActivity
+import io.legado.app.ui.dict.ColorDictProtocol
 import io.legado.app.ui.dict.DictDialog
+import io.legado.app.ui.dict.ExternalDictDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.replace.ReplaceRuleActivity
@@ -901,6 +903,30 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             R.id.menu_dict -> {
                 showDialogFragment(DictDialog(selectedText))
+                return true
+            }
+
+            R.id.menu_external_dict -> {
+                val geometry = textActionMenu.externalDictGeometry
+                val apps = ColorDictProtocol.queryApps(this)
+                val directLaunch = getPrefBoolean(PreferKey.externalDictDirectLaunch)
+                val defaultKey = getPrefString(PreferKey.externalDictApp)
+                val target = if (directLaunch) {
+                    apps.firstOrNull { it.componentKey == defaultKey } ?: apps.firstOrNull()
+                } else {
+                    null
+                }
+                if (target != null) {
+                    val intent = ColorDictProtocol.buildSearchIntent(target, selectedText, geometry)
+                    runCatching {
+                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.onFailure { error ->
+                        AppLog.put("启动外部辞典失败\n${error.localizedMessage}", error, true)
+                        toastOnUi(error.localizedMessage ?: getString(R.string.external_dict_empty))
+                    }
+                } else {
+                    showDialogFragment(ExternalDictDialog(selectedText, geometry))
+                }
                 return true
             }
         }

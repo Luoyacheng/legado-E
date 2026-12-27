@@ -880,7 +880,13 @@
     <string name="export_file_name">导出文件名</string>
     <string name="reset">重置</string>
     <string name="null_url">URL 为空</string>
-    <string name="dict">字典</string>
+    <string name="dict">网络辞典</string>
+    <string name="external_dict">应用辞典</string>
+    <string name="external_dict_empty">未找到可用的外部辞典应用</string>
+    <string name="external_dict_direct_launch">直接打开默认应用</string>
+    <string name="external_dict_direct_launch_desc">关闭时点击「应用辞典」弹出应用列表；开启时直接打开默认外部辞典</string>
+    <string name="external_dict_default_app">默认外部辞典</string>
+    <string name="external_dict_auto_default">自动（第一个可用）</string>
     <string name="unknown_error">未知错误</string>
     <string name="autobackup_fail">自动备份失败\n%s</string>
     <string name="end">结束</string>
