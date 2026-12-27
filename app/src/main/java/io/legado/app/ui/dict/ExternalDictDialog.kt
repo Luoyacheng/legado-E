@@ -23,10 +23,7 @@ import io.legado.app.utils.visible
  * 「应用辞典」弹窗：列出设备上声明支持 ColorDict/GoldenDict 查词协议的辞典应用。
  * 选中后带着选区几何参数启动对应应用，由它自行把半屏窗口放在不遮挡选区的另一侧。
  */
-class ExternalDictDialog(
-    private val word: String,
-    private val geometry: ColorDictGeometry?,
-) : BaseDialogFragment(R.layout.dialog_recycler_view) {
+class ExternalDictDialog : BaseDialogFragment(R.layout.dialog_recycler_view) {
 
     private val binding by viewBinding(DialogRecyclerViewBinding::bind)
 
@@ -36,6 +33,18 @@ class ExternalDictDialog(
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
+        val word = arguments?.getString(ARG_WORD).orEmpty()
+        val geometry = arguments?.let { args ->
+            if (args.containsKey(ARG_GRAVITY)) {
+                ColorDictGeometry(
+                    gravity = args.getInt(ARG_GRAVITY),
+                    height = args.getInt(ARG_HEIGHT),
+                    width = args.getInt(ARG_WIDTH),
+                )
+            } else {
+                null
+            }
+        }
         val apps = ColorDictProtocol.queryApps(requireContext())
         if (apps.isEmpty()) {
             context?.toastOnUi(R.string.external_dict_empty)
@@ -59,6 +68,25 @@ class ExternalDictDialog(
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
         adapter.setItems(apps)
+    }
+
+    companion object {
+        private const val ARG_WORD = "word"
+        private const val ARG_GRAVITY = "gravity"
+        private const val ARG_HEIGHT = "height"
+        private const val ARG_WIDTH = "width"
+
+        fun newInstance(word: String, geometry: ColorDictGeometry?): ExternalDictDialog =
+            ExternalDictDialog().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_WORD, word)
+                    if (geometry != null) {
+                        putInt(ARG_GRAVITY, geometry.gravity)
+                        putInt(ARG_HEIGHT, geometry.height)
+                        putInt(ARG_WIDTH, geometry.width)
+                    }
+                }
+            }
     }
 
     private class AppAdapter(

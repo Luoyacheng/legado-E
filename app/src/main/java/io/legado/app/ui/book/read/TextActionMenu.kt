@@ -57,6 +57,7 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
     /** 选区锚点屏幕坐标及相对偏移，供计算 ColorDict 弹窗几何；show() 时刷新。 */
     private var selStartTopY = 0
     private var selEndBottomY = 0
+    private var selContentBottomY: Int? = null
     private var selAnchorScreenY = 0
 
     /** 当前选区对应的外部辞典弹窗几何。 */
@@ -132,13 +133,15 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
         startTopY: Int,
         startBottomY: Int,
         endX: Int,
-        endBottomY: Int
+        endBottomY: Int,
+        contentBottomY: Int? = null,
     ) {
         val location = IntArray(2)
         view.getLocationOnScreen(location)
         selAnchorScreenY = location[1]
         selStartTopY = startTopY
         selEndBottomY = endBottomY
+        selContentBottomY = contentBottomY
         if (expandTextMenu) {
             when {
                 startTopY > 500 -> {
@@ -281,7 +284,8 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
         val screenWidth = area.width()
         if (screenHeight <= 0 || screenWidth <= 0) return null
         val wordTop = (selAnchorScreenY - area.top).coerceIn(0, screenHeight)
-        val wordBottom = (selAnchorScreenY + (selEndBottomY - selStartTopY) - area.top)
+        val bodyBottomY = selContentBottomY ?: selEndBottomY
+        val wordBottom = (selAnchorScreenY + (bodyBottomY - selStartTopY) - area.top)
             .coerceIn(wordTop, screenHeight)
         val centerY = (wordTop + wordBottom) / 2
         return if (centerY >= screenHeight / 2) {
