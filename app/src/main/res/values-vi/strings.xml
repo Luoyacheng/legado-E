@@ -873,7 +873,13 @@
     <string name="export_file_name">Xuất tên tệp</string>
     <string name="reset">Đặt lại</string>
     <string name="null_url">URL trống</string>
-    <string name="dict">Từ điển</string>
+    <string name="dict">Từ điển trực tuyến</string>
+    <string name="external_dict">Ứng dụng từ điển</string>
+    <string name="external_dict_empty">Không có ứng dụng từ điển nào khả dụng</string>
+    <string name="external_dict_direct_launch">Mở trực tiếp ứng dụng mặc định</string>
+    <string name="external_dict_direct_launch_desc">Khi tắt, nhấn Ứng dụng từ điển để xem danh sách; khi bật, dùng trực tiếp ứng dụng mặc định</string>
+    <string name="external_dict_default_app">Ứng dụng từ điển mặc định</string>
+    <string name="external_dict_auto_default">Tự động (ứng dụng đầu tiên khả dụng)</string>
     <string name="unknown_error">lỗi không xác định</string>
     <string name="export_no_chapter_name">Không xuất tên chương</string>
     <string name="autobackup_fail">Tự động sao lưu thất bại\n%s</string>

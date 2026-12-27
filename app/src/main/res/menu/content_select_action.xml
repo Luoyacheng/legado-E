@@ -23,6 +23,11 @@
         android:title="@string/dict" />
 
     <item
+        android:id="@+id/menu_external_dict"
+        android:title="@string/external_dict"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_search_content"
         android:title="@string/search_content"
         app:showAsAction="never" />

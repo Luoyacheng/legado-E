@@ -869,7 +869,13 @@
     <string name="export_file_name">Exportar nombre de archivo</string>
     <string name="reset">Restablecer</string>
     <string name="null_url">URL nula</string>
-    <string name="dict">字典</string>
+    <string name="dict">Diccionario en línea</string>
+    <string name="external_dict">Aplicaciones de diccionario</string>
+    <string name="external_dict_empty">No hay aplicaciones de diccionario disponibles</string>
+    <string name="external_dict_direct_launch">Abrir la app predeterminada directamente</string>
+    <string name="external_dict_direct_launch_desc">Si está desactivado, pulse Aplicaciones de diccionario para ver la lista; si está activado, usa la app predeterminada</string>
+    <string name="external_dict_default_app">Aplicación de diccionario predeterminada</string>
+    <string name="external_dict_auto_default">Automática (primera disponible)</string>
     <string name="unknown_error">未知错误</string>
     <string name="end">end</string>
     <string name="custom_group_summary">关闭替换分组/开启添加分组</string>

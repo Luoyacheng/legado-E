@@ -234,6 +234,18 @@
 
         <io.legado.app.lib.prefs.SwitchPreference
             android:defaultValue="false"
+            android:key="externalDictDirectLaunch"
+            android:summary="@string/external_dict_direct_launch_desc"
+            android:title="@string/external_dict_direct_launch"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
+            android:key="externalDictApp"
+            android:title="@string/external_dict_default_app"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.SwitchPreference
+            android:defaultValue="false"
             android:key="recordLog"
             android:summary="@string/record_debug_log"
             android:title="@string/record_log"

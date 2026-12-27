@@ -97,7 +97,9 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.browser.WebViewActivity
+import io.legado.app.ui.dict.ColorDictProtocol
 import io.legado.app.ui.dict.DictDialog
+import io.legado.app.ui.dict.ExternalDictDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.replace.ReplaceRuleActivity
@@ -809,10 +811,14 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 更新文字选择结束位置
      */
+    private var selectedContentBottomY: Int? = null
+
     override fun upSelectedEnd(x: Float, y: Float) = binding.run {
         cursorRight.x = x
         cursorRight.y = y
         cursorRight.visible(true)
+        // 正文底边（不含手柄高度），供辞典弹窗几何定位使用
+        selectedContentBottomY = y.toInt()
     }
 
     /**
@@ -842,7 +848,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             binding.textMenuPosition.y.toInt(),
             binding.cursorLeft.y.toInt() + binding.cursorLeft.height,
             binding.cursorRight.x.toInt(),
-            binding.cursorRight.y.toInt() + binding.cursorRight.height
+            binding.cursorRight.y.toInt() + binding.cursorRight.height,
+            contentBottomY = selectedContentBottomY
         )
     }
 
@@ -901,6 +908,38 @@ class ReadBookActivity : BaseReadBookActivity(),
 
             R.id.menu_dict -> {
                 showDialogFragment(DictDialog(selectedText))
+                return true
+            }
+
+            R.id.menu_external_dict -> {
+                val geometry = textActionMenu.externalDictGeometry
+                val apps = ColorDictProtocol.queryApps(this)
+                val directLaunch = getPrefBoolean(PreferKey.externalDictDirectLaunch)
+                val defaultKey = getPrefString(PreferKey.externalDictApp)
+                // 仅「自动」时取第一个可用应用；指定了具体组件但已失效时回退到列表重新选择
+                val target = if (directLaunch) {
+                    if (defaultKey.isNullOrBlank()) {
+                        apps.firstOrNull()
+                    } else {
+                        apps.firstOrNull { it.componentKey == defaultKey }
+                    }
+                } else {
+                    null
+                }
+                if (target != null) {
+                    val intent = ColorDictProtocol.buildSearchIntent(target, selectedText, geometry)
+                    val launched = runCatching {
+                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.onFailure { error ->
+                        AppLog.put("启动外部辞典失败\n${error.localizedMessage}", error, true)
+                        toastOnUi(error.localizedMessage ?: getString(R.string.external_dict_empty))
+                    }.isSuccess
+                    if (!launched) {
+                        showDialogFragment(ExternalDictDialog.newInstance(selectedText, geometry))
+                    }
+                } else {
+                    showDialogFragment(ExternalDictDialog.newInstance(selectedText, geometry))
+                }
                 return true
             }
         }

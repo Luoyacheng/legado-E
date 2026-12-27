@@ -870,7 +870,13 @@
     <string name="export_file_name">Exportar o nome do arquivo</string>
     <string name="reset">Resetar</string>
     <string name="null_url">Nenhuma url</string>
-    <string name="dict">Dicionários</string>
+    <string name="dict">Dicionário online</string>
+    <string name="external_dict">Aplicativos de dicionário</string>
+    <string name="external_dict_empty">Nenhum aplicativo de dicionário disponível</string>
+    <string name="external_dict_direct_launch">Abrir o app padrão diretamente</string>
+    <string name="external_dict_direct_launch_desc">Quando desativado, toque em Aplicativos de dicionário para ver a lista; quando ativado, usa o app padrão</string>
+    <string name="external_dict_default_app">Aplicativo de dicionário padrão</string>
+    <string name="external_dict_auto_default">Automático (primeiro disponível)</string>
     <string name="unknown_error">Erro desconhecido</string>
     <string name="end">fim</string>
     <string name="custom_group_summary">Desativar substituir agrupamento / Ativar adicionar agrupamento</string>
