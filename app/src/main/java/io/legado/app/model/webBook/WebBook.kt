@@ -481,12 +481,15 @@ object WebBook {
         bookSource: BookSource,
         name: String,
         author: String,
+        checkAuthor: Boolean = true,
     ): Result<Book> {
         return kotlin.runCatching {
             currentCoroutineContext().ensureActive()
             searchBookAwait(
                 bookSource, name,
-                filter = { fName, fAuthor, _ -> fName == name && fAuthor == author },
+                filter = { fName, fAuthor, _ ->
+                    fName == name && (!checkAuthor || fAuthor == author)
+                },
                 shouldBreak = { it > 0 }
             ).firstOrNull()?.let { searchBook ->
                 currentCoroutineContext().ensureActive()

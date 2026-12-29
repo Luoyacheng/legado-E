@@ -87,11 +87,17 @@ class BookshelfManageViewModel(application: Application) : BaseViewModel(applica
         batchChangeSourceCoroutine?.cancel()
         batchChangeSourceCoroutine = execute {
             val changeSourceDelay = AppConfig.batchChangeSourceDelay * 1000L
+            val checkAuthor = AppConfig.changeSourceCheckAuthor
             books.forEachIndexed { index, book ->
                 batchChangeSourceProcessLiveData.postValue("${index + 1} / ${books.size}")
                 if (book.isLocal) return@forEachIndexed
                 if (book.origin == source.bookSourceUrl) return@forEachIndexed
-                val newBook = WebBook.preciseSearchAwait(source, book.name, book.author)
+                val newBook = WebBook.preciseSearchAwait(
+                    source,
+                    book.name,
+                    book.author,
+                    checkAuthor = checkAuthor
+                )
                     .onFailure {
                         AppLog.put("搜索书籍出错\n${it.localizedMessage}", it, true)
                     }.getOrNull() ?: return@forEachIndexed
