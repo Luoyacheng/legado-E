@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{SITE_NAME}}</title>
+</head>
+<body>
+
+</body>
+<script src="https://vc.jd.com/web/js/jquery-3.1.1.min.js"></script>
+<!--如果要引入外部 js 必须在书源代码的上面-->
+<script>
+  var isCookieJar=true;// 不需要CookieJar请修改此处
+  class FlutterJSBridge {
+    constructor() {
+      this.init(); //前台webview 里必须删除这行
+    }
+
+    init() {
+      if (window.flutter_inappwebview) {
+        this.isReady = true;
+        this.CookieJar();
+      } else {
+        window.addEventListener('flutterInAppWebViewPlatformReady', () => {
+          this.isReady = true;
+          console.log('JSBridge初始化完成');
+          this.CookieJar();
+        });
+      }
+    }
+
+    //通知原生页面初始化完成，仅在书源和tts生效，webview请勿使用，只有通知加载成功后才允许运行，否则会一直等待加载成功
+    async CookieJar() {
+      try {
+        await window.flutter_inappwebview.callHandler('CookieJar', isCookieJar);
+      } catch (error) {
+        console.error('汇报完成准备失败:', error);
+      }
+    }
+
+    //获取应用编译版本
+    async getbuildNumber() {
+      try {
+        return await window.flutter_inappwebview.callHandler('buildNumber');
+      } catch (error) {
+        return 0;
+      }
+    }
+
+    //获取应用版本
+    async getversion() {
+      try {
+        return await window.flutter_inappwebview.callHandler('version');
+      } catch (error) {
+        return "0.0.0";
+      }
+    }
+    
+    //将html转换成正文格式        
+    async htmlToText(str) {
+      try {
+          return await window.flutter_inappwebview.callHandler('htmlToText',str);
+        } catch (error) {
+          return "";
+        }
+    }
+    
+    //将简体字转成繁体字
+    async toTraditional(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('toTraditional',str);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    
+    //将繁体字转成简体字
+    async toSimplified(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('toSimplified',str);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //播放朗读引擎仅tts源生效
+    async voice() {
+      try {
+        return await window.flutter_inappwebview.callHandler('voice');
+      } catch (error) {
+        return "";
+      }
+    }
+   
+
+    //获取设备唯一id
+    async getDeviceid() {
+      try {
+        return await window.flutter_inappwebview.callHandler('id');
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //获取设备平台 此处返回 windows、macos、ios、ohos、android
+    async getDevice() {
+      try {
+        return await window.flutter_inappwebview.callHandler('device');
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    //获取轻悦时光登录用户名，没登录返回为空
+    async getLoginUser() {
+      try {
+        return await window.flutter_inappwebview.callHandler('getLoginUser');
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //输出日志,前台webview请勿使用
+    //str 为 String
+    async log(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('log',str);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    //书源调试时可输出 html 代码到前台
+    //type 0 搜索源码 ， 1详情源码 ，2目录源码 ，3正文源码
+    //str 为 String
+    //type 为int
+    async text(type,str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('text',type,str);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    //toast弹窗，显示3秒
+    //str 为 String
+    async showToast(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('showToast',str);
+      } catch (error) {
+        return false;
+      }
+    }
+    
+    //长toast弹窗，显示10秒
+    //str 为 String
+    async showLongToast(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('showLongToast',str);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    //webview 里禁止使用，webview请使用js获取ua （navigator.userAgent）
+    //获取默认ua
+    async getWebViewUA() {
+      try {
+        return await window.flutter_inappwebview.callHandler('getWebViewUA');
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //通过url打开外部应用
+    //url 为 String
+    async openurl(url) {
+      try {
+        return await window.flutter_inappwebview.callHandler('openurl',url,"");
+      } catch (error) {
+        return false;
+      }
+    }
+
+    //通过url打开外部应用并附带mimeType
+    //url 为 String
+    //mimeType 为 String
+    async openurlwithMimeType(url,mimeType) {
+      try {
+        return await window.flutter_inappwebview.callHandler('openurl',url,mimeType);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    /**
+     * 使用webView访问网络
+     * @param html 直接用webView载入的html, 如果html为空直接访问url
+     * @param url html内如果有相对路径的资源不传入url访问不了
+     * @param js 用来取返回值的js语句, 没有就返回整个源代码
+     * @param body 当参数不为空的时候，会以post请求，此时请务必在 header 中带上content-type
+     * @param header 请求的header头，此参数必须是json字符串
+     * @return 返回js获取的内容
+     */
+    async webview(url,js,html,body,header) {
+      try {
+        return await window.flutter_inappwebview.callHandler('webview',url,js,html,body,header,"","");
+      } catch (error) {
+        return "";
+      }
+    }
+
+    /**
+     * overrideUrlRegex 为正则表达式
+     * 使用方法和上面的一样
+     * 但返回的内容为正则到的内容，如果无法正则到则返回 js 获取的内容，如果 js 为空则返回页面 html
+     */
+    async webViewGetOverrideUrl(url,js,html,body,header,overrideUrlRegex) {
+      try {
+        return await window.flutter_inappwebview.callHandler('webview',url,js,html,body,header,overrideUrlRegex,"");
+      } catch (error) {
+        return "";
+      }
+    }
+
+    /**
+     * 使用webView获取资源url
+     * urlregex 为正则表达式
+     * 使用方法和上面的一样
+     * 但返回的内容为正则到的内容，如果无法正则到则返回 js 获取的内容，如果 js 为空则返回页面 html
+     */
+    async webViewGetSource(url,js,html,body,header,urlregex) {
+      try {
+        return await window.flutter_inappwebview.callHandler('webview',url,js,html,body,header,"",urlregex);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    /**
+     * 使用webView拦截 ajax
+     * ajaxregex 为正则表达式，通过 ajax 匹配 path
+     * 匹配成功返回 ajax 的结果 失败返回 html
+     */
+    async webViewGetAjax(url,html,body,header,ajaxregex) {
+      try {
+        return await window.flutter_inappwebview.callHandler('webviewajax',url,html,body,header,ajaxregex);
+      } catch (error) {
+        return "";
+      }
+    }
+
+
+
+    /**
+     * 启动前台 webview 访问链接并获取结束时的 html，可用于手工过盾
+     * @param url 网址
+     * @param title 标题
+     * @param header 请求的header头，此参数必须是json字符串
+     * @return 返回网页的内容
+     */
+    async startBrowser(url,title,header) {
+      try {
+        return await window.flutter_inappwebview.callHandler('startBrowser',url,title,header);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    /**
+     * 启动前台 webview 并对每次打开的 url 进行拦截
+     * @param url 网址
+     * @param title 标题
+     * @param header 请求的header头，此参数必须是json字符串
+     */
+    async startBrowserWithShouldOverrideUrlLoading(url,title,header) {
+      try {
+        return await window.flutter_inappwebview.callHandler('startBrowserWithShouldOverrideUrlLoading',url,title,header);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //专门为段评设置的半屏显示，不返回任何东西
+    async startBrowserDp(url,title) {
+      try {
+        return await window.flutter_inappwebview.callHandler('startBrowserDp',url,title);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    //仅前台webview可以使用，返回按钮，返回上一个页面
+    async back() {
+      try {
+        return await window.flutter_inappwebview.callHandler('back');
+      } catch (error) {
+        return false;
+      }
+    }
+
+    //将 utf8字符串转到 gbk 并 url编码
+    async utf8ToGbkUrlEncoded(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('utf8ToGbkUrlEncoded',str);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    /*
+    * @param str为图片链接 
+    * @param header 请求的header头，此参数必须是json字符串
+    * 此函数是让用户输入图片中的验证码，当链接为空则直接让用户输入验证码
+    */
+    async getVerificationCode(str,header) {
+      try {
+        return await window.flutter_inappwebview.callHandler('getVerificationCode',str,header);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    //提交内容bookUrl,我会调用书源 info 函数来获取这本书的信息
+    async addbook(bookUrl) {
+      try {
+        return await window.flutter_inappwebview.callHandler('addbook',bookUrl);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    
+    //获取书本当前阅读章节index
+    async getdurChapterIndex(bookUrl) {
+      try {
+        return await window.flutter_inappwebview.callHandler('getdurChapterIndex',bookUrl);
+      } catch (error) {
+        return 0;
+      }
+    }
+    
+    //utf8 字符串转base64
+    async base64encode(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('base64encode',str);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    //base64 转utf8字符串
+    async base64decode(str) {
+      try {
+        return await window.flutter_inappwebview.callHandler('base64decode',str);
+      } catch (error) {
+        return "";
+      }
+    }
+    
+    
+
+  }
+
+  //webview下isCookieJar必定true 会自动处理cookie
+  //以下提交的url，headers,body 都必须为字符串,headers必须为json字符串
+  //当followRedirects 为 false 时不处理重定向，当为 true 时会自动处理重定向 ，如不明白用途直接用 true 最佳
+  // 以下所有参数除当followRedirects外均为 String
+  // 如果需要使用http2协议请在url前添加 http2:// ，例如 http2://baidu.com
+  // 如果https一直被盾拦截 ，可以使用https2协议
+  class Http {
+    constructor() {
+      /*
+       * 速率限制配置
+       * requestTimestamps: 存储请求时间戳的数组
+       * rateLimit: 速率限制，单位时间内最大请求数
+       * rateLimitWindow: 速率限制窗口，单位毫秒
+       */
+      this.open = false; // 是否开启速率限制
+      this.requestTimestamps = []; // 存储请求时间戳的数组
+      this.rateLimit = 5; // 速率限制，1000毫秒内最多5次请求
+      this.rateLimitWindow = 1000; // 速率限制窗口，1000毫秒
+    }
+
+    /*
+     * 检查速率限制
+     * 实现方法：
+     * 1. 获取当前时间戳
+     * 2. 过滤掉超出时间窗口的时间戳
+     * 3. 检查是否超过速率限制
+     * 4. 如果超过限制，计算需要等待的时间并等待
+     * 5. 递归检查速率限制
+     * 6. 将当前时间戳添加到数组中
+     */
+    async checkRateLimit() {
+      if(!this.open) return;
+      const now = Date.now();
+      // 过滤掉超出时间窗口的时间戳
+      this.requestTimestamps = this.requestTimestamps.filter(timestamp => now - timestamp < this.rateLimitWindow);
+      // 检查是否超过速率限制
+      if (this.requestTimestamps.length >= this.rateLimit) {
+        // 计算需要等待的时间
+        const oldestTimestamp = this.requestTimestamps[0];
+        const waitTime = this.rateLimitWindow - (now - oldestTimestamp);
+        // 等待到速率限制可用
+        await new Promise(resolve => setTimeout(resolve, waitTime));
+        // 递归检查速率限制
+        return this.checkRateLimit();
+      }
+      // 将当前时间戳添加到数组中
+      this.requestTimestamps.push(now);
+    }
+
+
+    /*
+     * 通用返回字段
+     * method post get 或者 head
+     * body 请求返回后的字节的 base64
+     * headers map<String,List<String>> 可通过headers[""]来或者
+     * statusCode 状态码
+     * statusMessage
+     * data 返回后的字节格式化后的内容
+     */
+    async Get(url,headers,followRedirects) {
+      try {
+        await this.checkRateLimit();
+        return await window.flutter_inappwebview.callHandler('http',"get",url,"",JSON.stringify(headers),followRedirects,"");
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async Head(url,headers,followRedirects) {
+      try {
+        await this.checkRateLimit();
+        return await window.flutter_inappwebview.callHandler('http',"head",url,"",JSON.stringify(headers),followRedirects,"");
+      } catch (error) {
+        return null;
+      }
+    }
+
+    
+    async Post(url,headers,body,contenttype,followRedirects) {
+      try {
+        await this.checkRateLimit();
+        return await window.flutter_inappwebview.callHandler('http',"post",url,body,JSON.stringify(headers),followRedirects,contenttype);
+      } catch (error) {
+        return null;
+      }
+    }
+  }
+
+  class Cache {
+    constructor() {}
+    async get(key) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cache.get',key);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async set(key,value) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cache.set',key,value);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async remove(key) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cache.remove',key);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    //如果登录为弹窗格式的，里面输入框输入的内容可以通过这个函数获取，默认返回的json格式或者为空，需要自行转换
+    async getLoginInfo(){
+      return await this.get("LoginInfo")
+    }
+
+    //将修改后的弹窗输入内容报错 ，必须 JSON.stringify，不然会出错
+    async putLoginInfo(info){
+      return await this.set("LoginInfo",info)
+    }
+   
+    //获取书本变量
+    async getbookVariable(bookurl){
+      return await this.get(bookurl)
+    }
+    
+    //写入书本变量
+    async setbookVariable(bookurl,value){
+      return await this.set(bookurl,value)
+    }
+  }
+
+  class Cookie {
+    constructor() {}
+
+    //通过url获取当前url的所有cookie
+    async get(url) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cookie.get',url);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    //通过url删除当前url的所有cookie
+    async remove(url) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cookie.remove',url);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    //通过url保存当前url的所有cookie
+    async set(url,value) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cookie.set',url,value);
+      } catch (error) {
+        return null;
+      }
+    }
+    
+    //设置单独一个cookie
+    async setCookie(url,key,value) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cookie.setcookie',url,key,value);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    //通过 url 获取单个 cookie 的值
+    async getCookie(url,value) {
+      try {
+        return await window.flutter_inappwebview.callHandler('cookie.getCookie',url,value);
+      } catch (error) {
+        return null;
+      }
+    }
+  }
+
+  //安全的创建一个 div 解析 html
+  function parseHTMLSafely(htmlStr) {
+    try {
+      // 在函数作用域内创建独立的临时容器
+      // 每个调用创建新的jQuery对象，互不影响
+      var tempDiv = document.createElement('div');
+      tempDiv.innerHTML = htmlStr;
+      return $(tempDiv);
+    } catch (e) {
+      flutterBridge.log("HTML解析错误:"+e.message);
+      return $('<div>');
+    }
+  }
+
+  //parseHTMLSafely 创建的用完后必须删除
+  function removeHTMLSafely(tempContainer) {
+    try {
+      tempContainer.innerHTML = '';
+      if (tempContainer.parentNode) {
+        tempContainer.parentNode.removeChild(tempContainer);
+      }
+    } catch (e) {
+      flutterBridge.log("HTML移除失败:"+e.message);
+    }
+  }
+
+  //移除 css js，创建parseHTMLSafely前如果用不上cssjs建议移除
+  function removeHTMLTags(htmlString) {
+    // 移除script标签
+    let result = htmlString.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+    // 移除style标签
+    result = result.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '');
+    return result;
+  }
+
+</script>
+
+<script>
+    const flutterBridge = new FlutterJSBridge();
+    const cache = new Cache();
+    const http = new Http();
+    const cookie = new Cookie();
+    var baseurl="{{BASE_URL}}"
+    var header={
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+        "Referer": baseurl
+    };
+    // 封面请求头开关：阅读器支持 coverUrl 后附带 headers JSON 时保持 true；不支持则改为 false。
+    var coverWithHeader = true;
+
+    function isCloudflareChallenge(html) {
+        return html && html.indexOf('Just a moment') !== -1;
+    }
+
+    //===========================================
+    // 📚 智能容器定位工具函数（新增功能）
+    //===========================================
+    
+    // 找到包含最多符合规则链接的上层容器
+    function findBestContainer($htmlContainer, linkMatcher, minMatchCount) {
+        var $bestContainer = null;
+        var maxMatchCount = 0;
+        var checkedParents = new Set();
+        
+        var $allLinks = $htmlContainer.find("a");
+        $allLinks.each(function() {
+            var $link = $(this);
+            var href = $link.attr('href');
+            
+            // 检查链接是否匹配规则
+            if (!linkMatcher(href)) {
+                return true; // continue
+            }
+            
+            var $parent = $link.parent();
+            var depth = 0;
+            var maxDepth = 10;
+            
+            // 向上查找，找到包含最多匹配链接的容器
+            while ($parent.length > 0 && depth < maxDepth) {
+                var parentKey = $parent[0].outerHTML.substring(0, Math.min(500, $parent[0].outerHTML.length));
+                
+                if (!checkedParents.has(parentKey)) {
+                    checkedParents.add(parentKey);
+                    
+                    var count = $parent.find("a").filter(function() {
+                        return linkMatcher($(this).attr('href'));
+                    }).length;
+                    
+                    if (count > maxMatchCount && count >= minMatchCount) {
+                        maxMatchCount = count;
+                        $bestContainer = $parent;
+                    }
+                }
+                
+                $parent = $parent.parent();
+                depth++;
+            }
+        });
+        
+        return $bestContainer;
+    }
+
+    // 找到包含指定文本区域的合适容器
+    function findContainerByMarker($htmlContainer, markerTexts, maxDepth) {
+        var $resultContainer = null;
+        
+        for (var i = 0; i < markerTexts.length; i++) {
+            var marker = markerTexts[i];
+            
+            $htmlContainer.find("*").each(function() {
+                var $elem = $(this);
+                var text = $elem.text().trim();
+                
+                if (text.indexOf(marker) !== -1) {
+                    var $parent = $elem.parent();
+                    var depth = 0;
+                    
+                    while ($parent.length > 0 && depth < maxDepth) {
+                        $resultContainer = $parent;
+                        $parent = $parent.parent();
+                        depth++;
+                    }
+                    return false;
+                }
+            });
+            
+            if ($resultContainer) {
+                break;
+            }
+        }
+        
+        return $resultContainer;
+    }
+
+    // 补全相对 URL，同时兼容 //cdn... 与 ../ 路径；保留 http2/https2 协议。
+    function normalizeUrl(url, base) {
+        if (!url) return "";
+        var value = String(url).trim();
+        if (!value) return "";
+        if (/^(?:https?2?|data|file|content):/i.test(value)) return value;
+        if (value.indexOf("//") === 0) {
+            var scheme = String(baseurl).match(/^([a-z][a-z0-9+.-]*):/i);
+            return (scheme ? scheme[1] : "https") + ":" + value;
+        }
+        try {
+            return new URL(value, base || (baseurl + "/")).href;
+        } catch (e) {
+            if (value.charAt(0) === "/") return baseurl + value;
+            return baseurl + "/" + value.replace(/^\.\//, "");
+        }
+    }
+
+    // 排除 data: 占位图与常见 loading/blank 占位文件名。
+    function isUsableImageUrl(url) {
+        if (!url) return false;
+        var value = String(url).trim();
+        if (!value) return false;
+        if (/^(?:data|javascript|about|blob):/i.test(value)) return false;
+        var path = value.split(/[?#]/)[0];
+        if (/(?:^|\/)(?:blank|loading|placeholder|spacer|pixel|transparent|no[-_]?image|grey|gray)\.(?:gif|png|jpe?g|webp|svg)$/i.test(path)) return false;
+        if (/(?:^|\/)(?:loading|placeholder|blank)[^/]*\.(?:gif|png|svg)$/i.test(path)) return false;
+        return true;
+    }
+
+    // 优先读取懒加载图片属性，最后才回退到 src。
+    function pickImageUrl($img) {
+        if (!$img || !$img.length) return "";
+        var attrs = [
+            "data-src", "data-original", "data-original-src", "data-lazy-src",
+            "data-lazy", "data-echo", "data-url", "data-backsrc",
+            "data-actualsrc", "data-ks-lazyload", "src"
+        ];
+        for (var i = 0; i < attrs.length; i++) {
+            var value = ($img.attr(attrs[i]) || "").trim();
+            if (isUsableImageUrl(value)) return value;
+        }
+        var srcset = ($img.attr("srcset") || $img.attr("data-srcset") || "").trim();
+        if (srcset) {
+            var first = srcset.split(",")[0].trim().split(/\s+/)[0];
+            if (isUsableImageUrl(first)) return first;
+        }
+        return "";
+    }
+
+    // 从指定选择器、og:image/twitter:image，最后从通用 img 中找封面。
+    function findCoverUrl($root, selectors) {
+        if (!$root || !$root.length) return "";
+        var list = selectors || [
+            ".cover img", ".book-cover img", "#bookimg img",
+            "img[itemprop='image']",
+            "img[src*='book'], img[data-src*='book'], img[data-original*='book']",
+            "img[src*='cover'], img[data-src*='cover'], img[data-original*='cover']",
+            "img"
+        ];
+        for (var i = 0; i < list.length; i++) {
+            if (list[i] === "img") continue;
+            var value = pickImageUrl($root.find(list[i]).first());
+            if (value) return value;
+        }
+        var $meta = $root.find(
+            "meta[property='og:image'], meta[name='og:image'], meta[name='twitter:image']"
+        ).first();
+        var metaUrl = ($meta.attr("content") || "").trim();
+        if (isUsableImageUrl(metaUrl)) return metaUrl;
+        return pickImageUrl($root.find("img").first());
+    }
+
+    // FlutterJSBridge 支持的封面请求头写法：URL,{"headers":{...}}。
+    function withCoverHeaders(url, headers) {
+        if (!url) return "";
+        if (!coverWithHeader) return String(url).trim();
+        if (/,{[\s\S]*"headers"[\s\S]*}/.test(url)) return String(url).trim();
+        return String(url).trim() + "," + JSON.stringify({ "headers": headers || header });
+    }
+
+    /*
+     * ============================================
+     * TODO: search(key, page) - 搜索功能
+     * ============================================
+     * 分析步骤（必须实际访问网站！）：
+     * 1. 使用 curl 访问网站主页，查找搜索表单
+     * 2. 分析搜索表单的 action URL 和 method（GET还是POST）
+     * 3. 查找搜索参数名（如 searchkey, keyword, q 等）
+     * 4. 测试搜索请求，查看搜索结果HTML
+     * 5. 分析搜索结果中的书籍容器和字段
+     *
+     * 示例（实际测试过）：
+     * curl -s "https://www.22biqu.com" | grep -i "form\|input\|search"
+     * curl -s -X POST "https://www.22biqu.com/ss/" -d "searchkey=凡人修仙传"
+     */
+    async function search(key, page) {
+        if(page > 1){
+            return "[]";
+        }
+
+        /*
+         * TODO: 根据实际网站修改以下内容
+         * 1. 修改搜索URL（可能是GET或POST）
+         * 2. 修改body参数名（searchkey, keyword, q 等）
+         * 3. 修改linkMatcher（确定哪些链接是书籍链接）
+         * 4. 调整minMatchCount（最少需要找到几本书）
+         */
+        var searchUrl = baseurl + "/ss/";
+        var body = "searchkey=" + encodeURIComponent(key);
+
+        flutterBridge.log("搜索URL: " + searchUrl + "?" + body);
+
+        // 📌 选择：有反爬用 webview，简单网站用 http
+        // var get = await http.Post(searchUrl, JSON.stringify(header), body, "application/x-www-form-urlencoded", true);
+        // var htmlContent = get ? get.data : "";
+        
+        var htmlContent = await flutterBridge.webview(searchUrl, "", "", body, JSON.stringify(header));
+
+        if(!htmlContent || isCloudflareChallenge(htmlContent)){
+            flutterBridge.showToast("如果没有出现验证请手动搜索");
+            var s = await flutterBridge.startBrowser(searchUrl, "验证", JSON.stringify(header));
+            if(s){
+                htmlContent = s;
+            }
+        }
+
+        if(!htmlContent){
+            flutterBridge.showToast("搜索请求失败，请在浏览器中完成验证");
+            return "[]";
+        }
+
+        flutterBridge.text(0, htmlContent);
+
+        var books = [];
+        var processedUrls = new Set();
+        var $tempContainer = parseHTMLSafely(htmlContent);
+
+        // 🔍 步骤一：智能定位搜索结果容器（新增功能）
+        // TODO: 修改 linkMatcher - 根据实际网站的书籍链接特征
+        var linkMatcher = function(href) {
+            if (!href) return false;
+            // 示例：链接包含 /book/ 或 /biqu/ 等特征
+            return href.indexOf('/book/') !== -1 || href.indexOf('/biqu/') !== -1;
+        };
+        
+        var minMatchCount = 3;
+        var $resultContainer = findBestContainer($tempContainer, linkMatcher, minMatchCount);
+        
+        if (!$resultContainer) {
+            $resultContainer = $tempContainer;
+            flutterBridge.log("警告：未找到专门的搜索结果容器，使用全页搜索");
+        } else {
+            flutterBridge.log("找到搜索结果容器");
+        }
+
+        // 🔍 步骤二：在找到的容器内提取书籍
+        var index = 0;
+        $resultContainer.find("a").each(function() {
+            try{
+                var $element = $(this);
+                var bookUrl = $element.attr('href');
+                
+                if (!bookUrl || processedUrls.has(bookUrl)) {
+                    return true; // continue
+                }
+                
+                if (!linkMatcher(bookUrl)) {
+                    return true;
+                }
+                
+                processedUrls.add(bookUrl);
+                
+                // TODO: 根据实际HTML结构提取字段
+                var bookName = $element.find("h3, h2, .name, .title").text().trim();
+                if (!bookName) {
+                    bookName = $element.text().trim();
+                }
+                
+                var author = "";
+                $element.find("span, p").each(function() {
+                    var text = $(this).text().trim();
+                    if (text && text.length > 0 && text.length < 30 && !author) {
+                        if (text.indexOf("万字") === -1 && text.indexOf("作者") === -1) {
+                            author = text;
+                        }
+                    }
+                });
+                
+                var coverUrl = findCoverUrl($element, [".cover img", ".book-cover img", "img"]);
+
+                if(bookName && bookName.length > 1){
+                    bookUrl = normalizeUrl(bookUrl);
+                    coverUrl = normalizeUrl(coverUrl);
+
+                    var book={
+                        "bookUrl": bookUrl,
+                        "name": bookName,
+                        "author": author,
+                        "kind": "",
+                        "coverUrl": withCoverHeaders(coverUrl, header),
+                        "intro": "",
+                        "tocUrl": bookUrl,
+                        "wordCount": "",
+                        "type": 0,
+                        "latestChapterTitle": ""
+                    };
+                    books.push(book);
+                    index++;
+                }
+            }catch(e){
+                flutterBridge.log("解析书籍信息出错: " + e.message);
+            }
+        });
+
+        removeHTMLSafely($tempContainer);
+        flutterBridge.log("找到 " + books.length + " 本书");
+        return JSON.stringify(books);
+    }
+
+    /*
+     * ============================================
+     * TODO: info(bookurl) - 书籍详情
+     * ============================================
+     * 分析步骤：
+     * 1. curl 访问书籍详情页
+     * 2. 查找书名位置（通常在 h1 或特定class中）
+     * 3. 查找作者、分类、封面、简介的位置
+     * 4. 查找最新章节信息
+     *
+     * 示例：
+     * curl -s "https://www.22biqu.com/biqu105084/" | head -200
+     */
+    async function info(bookurl) {
+        var mheader={
+            ...header,
+            "Referer": baseurl
+        };
+
+        // 📌 选择：有反爬用 webview，简单网站用 http
+        // var get = await http.Get(bookurl, JSON.stringify(mheader), true);
+        // var htmlContent = get ? get.data : "";
+        
+        var htmlContent = await flutterBridge.webview(bookurl, "", "", "", JSON.stringify(mheader));
+
+        if(!htmlContent || isCloudflareChallenge(htmlContent)){
+            flutterBridge.showToast("如果没有出现验证请手动打开书籍");
+            var s = await flutterBridge.startBrowser(bookurl, "验证", JSON.stringify(mheader));
+            if(s){
+                htmlContent = s;
+            }
+        }
+
+        if(!htmlContent){
+            flutterBridge.showToast("获取信息失败，请在浏览器中完成验证");
+            return JSON.stringify({});
+        }
+
+        flutterBridge.text(1, htmlContent);
+
+        var $tempContainer = parseHTMLSafely(htmlContent);
+
+        // 提取基本信息
+        var name = "";
+        var author = "";
+        var kind = "";
+        var coverUrl = "";
+        var intro = "";
+        var latestChapterTitle = "";
+
+        // 书名：优先找 h1/h2
+        name = $tempContainer.find("h1").first().text().trim();
+        if (!name) {
+            name = $tempContainer.find("h2").first().text().trim();
+        }
+        if (!name) {
+            name = $tempContainer.find(".book-title, .title").first().text().trim();
+        }
+
+        // 作者和分类
+        $tempContainer.find("p, span, div").each(function() {
+            var text = $(this).text();
+            if(text.indexOf("作者") !== -1 && !author){
+                author = text.replace(/[^:：]+[：:]\s*/, "").trim();
+            }
+            if(text.indexOf("分类") !== -1 || text.indexOf("类别") !== -1){
+                kind = text.replace(/[^:：]+[：:]\s*/, "").trim();
+            }
+        });
+
+        // 如果没找到明确的"作者"标记，尝试其他方式
+        if (!author) {
+            $tempContainer.find("span, p").each(function() {
+                var text = $(this).text().trim();
+                if (text && text.length > 0 && text.length < 30 && !author) {
+                    if (text.indexOf("万字") === -1 && text.indexOf("作者") === -1 && text.indexOf("分类") === -1) {
+                        author = text;
+                    }
+                }
+            });
+        }
+
+        // 封面
+        var possibleCoverSelectors = [
+            ".cover img", ".book-cover img", "#bookimg img",
+            "img[itemprop='image']",
+            "img[src*='book'], img[data-src*='book'], img[data-original*='book']",
+            "img[src*='cover'], img[data-src*='cover'], img[data-original*='cover']",
+            "img"
+        ];
+        coverUrl = findCoverUrl($tempContainer, possibleCoverSelectors);
+
+        // 简介
+        var possibleIntroSelectors = [".intro", ".desc", ".book-intro", ".summary", "p"];
+        for (var j = 0; j < possibleIntroSelectors.length && !intro; j++) {
+            var text = $tempContainer.find(possibleIntroSelectors[j]).first().text().trim();
+            if (text && text.length > 20) {
+                intro = text;
+            }
+        }
+
+        // 最新章节
+        var possibleChapterSelectors = [".latest a", ".update a", ".new-chapter a", "a"];
+        for (var k = 0; k < possibleChapterSelectors.length && !latestChapterTitle; k++) {
+            $tempContainer.find(possibleChapterSelectors[k]).each(function() {
+                var text = $(this).text().trim();
+                if (text && (text.indexOf("章") !== -1 || text.indexOf("节") !== -1 || text.length > 3)) {
+                    latestChapterTitle = text;
+                    return false;
+                }
+            });
+        }
+
+        coverUrl = normalizeUrl(coverUrl);
+
+        var book={
+            "bookUrl": bookurl,
+            "name": name,
+            "author": author,
+            "kind": kind,
+            "coverUrl": withCoverHeaders(coverUrl, header),
+            "intro": intro,
+            "tocUrl": bookurl,
+            "wordCount": "",
+            "type": 0,
+            "latestChapterTitle": latestChapterTitle
+        };
+
+        removeHTMLSafely($tempContainer);
+        return JSON.stringify(book);
+    }
+
+    /*
+     * ============================================
+     * TODO: chapter(tocUrl) - 章节列表
+     * ============================================
+     * 分析步骤：
+     * 1. 先检查是否有专门的章节列表页面
+     * 2. 查找标记文本（如"章节目录"、"目录"等）
+     * 3. 找到包含最多章节链接的容器
+     * 4. 在找到的容器内提取所有章节
+     *
+     * 常见特征：
+     * - 章节链接通常包含 /chapter/、/read/ 等路径
+     * - 章节名称通常包含"章"、"节"、"第"等
+     */
+    async function chapter(tocUrl) {
+        var mheader={
+            ...header,
+            "Referer": baseurl
+        };
+
+        // 🎯 优化：先尝试查找专门的章节列表页面（新增功能）
+        var chapterListUrl = tocUrl;
+        // TODO: 根据实际网站调整转换规则
+        // 示例：book -> chapter
+        if(tocUrl.indexOf('/book/') !== -1) {
+            if(tocUrl.startsWith('http')) {
+                var urlPart = tocUrl.substring(tocUrl.indexOf('/book/'));
+                chapterListUrl = baseurl + urlPart.replace('/book/', '/chapter/');
+            } else {
+                chapterListUrl = tocUrl.replace('/book/', '/chapter/');
+            }
+        }
+
+        // 📌 选择：有反爬用 webview，简单网站用 http
+        // var get = await http.Get(chapterListUrl, JSON.stringify(mheader), true);
+        // var htmlContent = get ? get.data : "";
+        
+        var htmlContent = await flutterBridge.webview(chapterListUrl, "", "", "", JSON.stringify(mheader));
+
+        if(!htmlContent || isCloudflareChallenge(htmlContent)){
+            flutterBridge.showToast("如果没有出现验证请手动打开目录");
+            var s = await flutterBridge.startBrowser(chapterListUrl, "验证", JSON.stringify(mheader));
+            if(s){
+                htmlContent = s;
+            }
+        }
+
+        if(!htmlContent){
+            flutterBridge.showToast("获取目录失败，请在浏览器中完成验证");
+            return "[]";
+        }
+
+        flutterBridge.text(2, htmlContent);
+
+        var chapters = [];
+        var processedUrls = new Set();
+        var $tempContainer = parseHTMLSafely(htmlContent);
+
+        // 🎯 步骤一：定位章节目录区域（新增功能）
+        var $chapterContainer = null;
+        
+        // 方法1: 通过标记文本定位
+        var markers = ["章节目录", "目录", "最新章节"];
+        var $markerContainer = findContainerByMarker($tempContainer, markers, 5);
+        if ($markerContainer) {
+            $chapterContainer = $markerContainer;
+        }
+        
+        // 方法2: 智能找到包含最多章节链接的容器
+        if (!$chapterContainer) {
+            // TODO: 修改 linkMatcher - 根据实际网站的章节链接特征
+            var linkMatcher = function(href) {
+                if (!href) return false;
+                // 示例：链接包含 /chapter/ 或数字结尾的特征
+                return href.indexOf('/chapter/') !== -1 || /\d+(\.html|\/)$/.test(href);
+            };
+            
+            var minMatchCount = 5;
+            $chapterContainer = findBestContainer($tempContainer, linkMatcher, minMatchCount);
+        }
+        
+        if (!$chapterContainer) {
+            $chapterContainer = $tempContainer;
+            flutterBridge.log("警告：未找到专门的章节列表容器，使用全页搜索");
+        } else {
+            flutterBridge.log("找到章节列表容器");
+        }
+
+        // 🎯 步骤二：在定位好的容器内提取章节
+        var chapterIndex = 0;
+        $chapterContainer.find("a").each(function() {
+            try{
+                var $element = $(this);
+                var chapterUrl = $element.attr('href');
+                var chapterName = $element.text().trim();
+
+                if(!chapterUrl || !chapterName || chapterName.length < 2){
+                    return true; // continue
+                }
+
+                if(processedUrls.has(chapterUrl)){
+                    return true;
+                }
+
+                // TODO: 调整章节链接匹配规则
+                var isChapterLink = chapterUrl.indexOf('/chapter/') !== -1 || 
+                                    chapterUrl.indexOf('/read/') !== -1 ||
+                                    /\d+(\.html|\/)$/.test(chapterUrl);
+                
+                if (!isChapterLink) {
+                    return true;
+                }
+
+                // TODO: 调整章节名称验证规则
+                var isChapterName = chapterName.indexOf("章") !== -1 || 
+                                    chapterName.indexOf("节") !== -1 ||
+                                    chapterName.indexOf("第") !== -1 ||
+                                    /^\d+/.test(chapterName);
+                
+                if (!isChapterName) {
+                    return true;
+                }
+
+                processedUrls.add(chapterUrl);
+                
+                // 清理章节名称（去掉日期等附加信息）
+                var dateIndex = chapterName.lastIndexOf("202");
+                if (dateIndex > 0) {
+                    chapterName = chapterName.substring(0, dateIndex).trim();
+                }
+
+                chapterUrl = normalizeUrl(chapterUrl);
+
+                var chapter={
+                    "name": chapterName,
+                    "chapterId": chapterUrl,
+                    "index": chapterIndex,
+                    "isPay": false,
+                    "isVip": false,
+                    "isVolume": false,
+                    "tag": ""
+                };
+                chapters.push(chapter);
+                chapterIndex++;
+            }catch(e){
+                flutterBridge.log("解析章节出错: " + e.message);
+            }
+        });
+
+        removeHTMLSafely($tempContainer);
+        flutterBridge.log("找到 " + chapters.length + " 个章节");
+        return JSON.stringify(chapters);
+    }
+
+    /*
+     * ============================================
+     * TODO: content(url) - 章节内容
+     * ============================================
+     * 分析步骤：
+     * 1. curl 访问章节页
+     * 2. 查找正文内容容器
+     * 3. 清理HTML标签，保留换行
+     * 4. 智能过滤广告和无关内容
+     */
+    async function content(url) {
+        var mheader={
+            ...header,
+            "Referer": baseurl
+        };
+
+        // 📌 选择：有反爬用 webview，简单网站用 http
+        // var get = await http.Get(url, JSON.stringify(mheader), true);
+        // var htmlContent = get ? get.data : "";
+        
+        var htmlContent = await flutterBridge.webview(url, "", "", "", JSON.stringify(mheader));
+
+        if(!htmlContent || isCloudflareChallenge(htmlContent)){
+            flutterBridge.showToast("如果没有出现验证请手动打开章节");
+            var s = await flutterBridge.startBrowser(url, "验证", JSON.stringify(mheader));
+            if(s){
+                htmlContent = s;
+            }
+        }
+
+        if(!htmlContent){
+            flutterBridge.showToast("获取内容失败，请在浏览器中完成验证");
+            return "";
+        }
+
+        flutterBridge.text(3, htmlContent);
+
+        var $tempContainer = parseHTMLSafely(htmlContent);
+        var contenttxt = "";
+
+        // 🔍 智能定位内容容器（新增功能）
+        var possibleContentSelectors = [
+            "#content", ".content", "#chapterContent", ".novel-content", 
+            "#novelcontent", ".read-content", ".article-content"
+        ];
+        
+        var $contentContainer = null;
+        for (var i = 0; i < possibleContentSelectors.length && !$contentContainer; i++) {
+            var $found = $tempContainer.find(possibleContentSelectors[i]);
+            if ($found.length > 0) {
+                var textLength = $found.text().trim().length;
+                if (textLength > 100) {
+                    $contentContainer = $found;
+                }
+            }
+        }
+        
+        // 如果没找到，查找文本最多的div
+        if (!$contentContainer) {
+            var maxTextLength = 0;
+            $tempContainer.find("div, article").each(function() {
+                var $div = $(this);
+                var textLength = $div.text().trim().length;
+                var pCount = $div.find("p").length;
+                
+                // 评分：文本长度 + p标签数量*权重
+                var score = textLength + pCount * 100;
+                
+                if (score > maxTextLength && textLength > 200) {
+                    maxTextLength = score;
+                    $contentContainer = $div;
+                }
+            });
+        }
+
+        if ($contentContainer) {
+            // 提取内容，保留段落结构
+            $contentContainer.find("p").each(function() {
+                var pText = $(this).text().trim();
+                if (pText) {
+                    // TODO: 过滤广告关键词
+                    var isAd = pText.indexOf("广告") !== -1 || 
+                              pText.indexOf("APP") !== -1 ||
+                              pText.indexOf("最新网址") !== -1;
+                    if (!isAd) {
+                        contenttxt += pText + "\r\n\r\n";
+                    }
+                }
+            });
+            
+            // 如果没有p标签，直接提取文本
+            if (!contenttxt) {
+                contenttxt = $contentContainer.text().trim();
+                // 适当添加换行
+                contenttxt = contenttxt.replace(/(?<=[。！？!?])\s*/g, "\r\n\r\n");
+            }
+        }
+
+        // 兜底方案
+        if (!contenttxt || contenttxt.length < 50) {
+            contenttxt = $tempContainer.text().trim();
+        }
+
+        removeHTMLSafely($tempContainer);
+
+        if(!contenttxt || contenttxt.length < 50){
+            flutterBridge.showToast("获取内容失败");
+            return "";
+        }
+
+        return contenttxt.trim();
+    }
+
+    /*
+     * ============================================
+     * TODO: getfinds() - 发现/分类
+     * ============================================
+     * 返回网站的所有分类
+     * URL格式使用 {{page}} 表示分页
+     *
+     * 分析步骤：
+     * 1. 查看主页的分类导航
+     * 2. 记录每个分类的名称和URL格式
+     * 3. URL中用 {{page}} 替换页码
+     */
+    async function getfinds() {
+        var result = [];
+        var push = (title, url, type) => result.push({
+            title: title,
+            url: url,
+            type: type || 0
+        });
+
+        // TODO: 修改为实际分类
+        push("发现", "", 0);
+
+        // 示例分类（根据实际情况修改）：
+        // push("玄幻小说", "/fenlei/1_{{page}}.html", 0);
+        // push("都市小说", "/fenlei/3_{{page}}.html", 0);
+        // push("武侠小说", "/fenlei/2_{{page}}.html", 0);
+
+        return JSON.stringify(result);
+    }
+
+    /*
+     * ============================================
+     * TODO: find(url, page) - 分类浏览
+     * ============================================
+     * 浏览某个分类的书籍列表
+     * 复用搜索结果的解析逻辑
+     */
+    async function find(url, page) {
+        var u = url.replaceAll("{{page}}", page);
+        if(!u.startsWith('http')){
+            u = baseurl + u;
+        }
+
+        flutterBridge.log("分类URL: " + u);
+
+        var mheader={
+            ...header,
+            "Referer": baseurl
+        };
+
+        // 📌 选择：有反爬用 webview，简单网站用 http
+        // var get = await http.Get(u, JSON.stringify(mheader), true);
+        // var htmlContent = get ? get.data : "";
+        
+        var htmlContent = await flutterBridge.webview(u, "", "", "", JSON.stringify(mheader));
+
+        if(!htmlContent || isCloudflareChallenge(htmlContent)){
+            flutterBridge.showToast("如果没有出现验证请手动打开分类");
+            var s = await flutterBridge.startBrowser(u, "验证", JSON.stringify(mheader));
+            if(s){
+                htmlContent = s;
+            }
+        }
+
+        if(!htmlContent){
+            flutterBridge.showToast("获取分类失败，请在浏览器中完成验证");
+            return "[]";
+        }
+
+        flutterBridge.text(0, htmlContent);
+
+        var books = [];
+        var processedUrls = new Set();
+        var $tempContainer = parseHTMLSafely(htmlContent);
+
+        // 🔍 智能定位分类结果容器（复用搜索的逻辑，新增功能）
+        // TODO: 修改 linkMatcher - 根据实际网站的书籍链接特征
+        var linkMatcher = function(href) {
+            if (!href) return false;
+            return href.indexOf('/book/') !== -1 || href.indexOf('/biqu/') !== -1;
+        };
+        
+        var minMatchCount = 3;
+        var $resultContainer = findBestContainer($tempContainer, linkMatcher, minMatchCount);
+        
+        if (!$resultContainer) {
+            $resultContainer = $tempContainer;
+            flutterBridge.log("警告：未找到专门的分类结果容器，使用全页搜索");
+        }
+
+        // 提取书籍（复用搜索逻辑）
+        var index = 0;
+        $resultContainer.find("a").each(function() {
+            try{
+                var $element = $(this);
+                var bookUrl = $element.attr('href');
+                
+                if (!bookUrl || processedUrls.has(bookUrl)) {
+                    return true;
+                }
+                
+                if (!linkMatcher(bookUrl)) {
+                    return true;
+                }
+                
+                processedUrls.add(bookUrl);
+                
+                var bookName = $element.find("h3, h2, .name, .title").text().trim();
+                if (!bookName) {
+                    bookName = $element.text().trim();
+                }
+                
+                var author = "";
+                $element.find("span, p").each(function() {
+                    var text = $(this).text().trim();
+                    if (text && text.length > 0 && text.length < 30 && !author) {
+                        if (text.indexOf("万字") === -1 && text.indexOf("作者") === -1) {
+                            author = text;
+                        }
+                    }
+                });
+                
+                var coverUrl = findCoverUrl($element, [".cover img", ".book-cover img", "img"]);
+
+                if(bookName && bookName.length > 1){
+                    bookUrl = normalizeUrl(bookUrl);
+                    coverUrl = normalizeUrl(coverUrl);
+
+                    var book={
+                        "bookUrl": bookUrl,
+                        "name": bookName,
+                        "author": author,
+                        "kind": "",
+                        "coverUrl": withCoverHeaders(coverUrl, header),
+                        "intro": "",
+                        "tocUrl": bookUrl,
+                        "wordCount": "",
+                        "type": 0,
+                        "latestChapterTitle": ""
+                    };
+                    books.push(book);
+                    index++;
+                }
+            }catch(e){
+                flutterBridge.log("解析书籍信息出错: " + e.message);
+            }
+        });
+
+        removeHTMLSafely($tempContainer);
+        flutterBridge.log("找到 " + books.length + " 本书");
+        return JSON.stringify(books);
+    }
+
+    async function getloginurl(){
+        return baseurl;
+    }
+
+</script>
+</html>

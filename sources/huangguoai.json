@@ -1,0 +1,60 @@
+[
+  {
+    "bookSourceComment": "黄果短剧（视频）。源站取自发布页 https://huangguoai.pages.dev 的最新地址列表；发布页会随机轮换子域名，如源站失效请从发布页取新地址，并同步替换 bookSourceUrl、searchUrl 与 exploreUrl 中的域名。支持搜索、分类/热播发现、详情、选集与在线播放，封面图片会自动解密。播放地址由站点 playback 接口动态获取（带时效签名），每次播放都会重新取址。",
+    "bookSourceGroup": "视频",
+    "bookSourceName": "黄果短剧",
+    "bookSourceType": 4,
+    "bookSourceUrl": "https://thu.ynnaguvm.cc",
+    "bookUrlPattern": ".*/video/\\d+/?$",
+    "customOrder": 0,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "exploreUrl": "[{\"title\":\"最新短剧\",\"url\":\"https://thu.ynnaguvm.cc/api/videos/category/ai-duanju?sort=latest&page={{page}}&size=20\"},{\"title\":\"热播短剧\",\"url\":\"https://thu.ynnaguvm.cc/api/videos/category/ai-duanju?sort=hot_window&page={{page}}&size=20\"},{\"title\":\"原创热播\",\"url\":\"https://thu.ynnaguvm.cc/api/videos/category/ai-duanju?sort=hot_window&is_original=1&page={{page}}&size=20\"},{\"title\":\"最新漫剧\",\"url\":\"https://thu.ynnaguvm.cc/api/videos/category/ai-manju?sort=latest&page={{page}}&size=20\"},{\"title\":\"热播漫剧\",\"url\":\"https://thu.ynnaguvm.cc/api/videos/category/ai-manju?sort=hot_window&page={{page}}&size=20\"}]",
+    "lastUpdateTime": 1798527983755,
+    "respondTime": 180000,
+    "weight": 0,
+    "header": "{\"User-Agent\":\"Mozilla/5.0 (Linux; Android 12; SM-S9110) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\",\"Accept-Language\":\"zh-CN,zh;q=0.9\"}",
+    "ruleBookInfo": {
+      "init": "@js:(function(){var m=String(result).match(/<script[^>]+id=[\"']videoInitialData[\"'][^>]*>([\\s\\S]*?)<\\/script>/);return m?m[1]:\"\";})()",
+      "name": "$.title",
+      "author": "$.author",
+      "intro": "$.description",
+      "kind": "$.tags",
+      "updateTime": "$.time",
+      "coverUrl": "$.coverSrc"
+    },
+    "ruleContent": {
+      "content": "@js:(function () {\n  var pageUrl = String(baseUrl || \"\");\n  var chapterUrl = String(chapter && chapter.url || \"\");\n  var full = chapterUrl.indexOf(\"http\") === 0 ? chapterUrl : pageUrl;\n  var originMatch = String(baseUrl || chapterUrl).match(/^https?:\\/\\/[^\\/]+/);\n  var origin = originMatch ? originMatch[0] : String(source.getKey()).replace(/\\/+$/, \"\");\n  var m = full.match(/\\/video\\/(\\d+)(?:\\/ep-(\\d+))?/);\n  if (!m) {\n    var m2 = String(baseUrl || \"\").match(/\\/video\\/(\\d+)(?:\\/ep-(\\d+))?/);\n    if (!m2) return \"\";\n    m = m2;\n  }\n  var videoId = m[1];\n  var ep = m[2] || \"1\";\n  var api = origin + \"/api/videos/\" + videoId + \"/episodes/\" + ep + \"/playback\";\n  var options = {\n    method: \"POST\",\n    body: \"{}\",\n    headers: {\n      \"Accept\": \"application/json\",\n      \"Content-Type\": \"application/json\",\n      \"Origin\": origin,\n      \"Referer\": origin + \"/video/\" + videoId + \"/\"\n    }\n  };\n  var response = java.connect(api + \",\" + JSON.stringify(options));\n  var raw = response.body();\n  if (!raw) return \"\";\n  try {\n    var data = JSON.parse(raw);\n    if (String(data.status) != \"1\" || !data.data || !data.data.streams) return \"\";\n    var streams = data.data.streams;\n    return String(streams.main || streams.preview || streams.hevc || \"\");\n  } catch (e) {\n    return \"\";\n  }\n})()"
+    },
+    "ruleExplore": {
+      "bookList": "$.data.items",
+      "name": "$.title",
+      "author": "$.author.name",
+      "intro": "$.description",
+      "kind": "$.tags",
+      "lastChapter": "@js:(String(result.get('is_finished')) == 'true' ? '全' : '更新至') + result.get('episode_count') + '集'",
+      "updateTime": "$.created_at",
+      "coverUrl": "$.cover",
+      "bookUrl": "@js:'/video/' + result.get('id') + '/'"
+    },
+    "ruleSearch": {
+      "bookList": "$.data.items",
+      "name": "$.title",
+      "author": "$.author.name",
+      "intro": "$.description",
+      "kind": "$.tags",
+      "lastChapter": "@js:(String(result.get('is_finished')) == 'true' ? '全' : '更新至') + result.get('episode_count') + '集'",
+      "updateTime": "$.created_at",
+      "coverUrl": "$.cover",
+      "bookUrl": "@js:'/video/' + result.get('id') + '/'"
+    },
+    "ruleToc": {
+      "chapterList": "a[data-ep-id]",
+      "chapterName": "text",
+      "chapterUrl": "href"
+    },
+    "searchUrl": "https://thu.ynnaguvm.cc/api/search?q={{key}}&page={{page}}&size=20",
+    "coverDecodeJs": "(function () {\n  var data;\n  if (result && typeof result.read === \"function\") {\n    var out = new Packages.java.io.ByteArrayOutputStream();\n    var buf = Packages.java.nio.ByteBuffer.allocate(8192).array();\n    var n;\n    while ((n = result.read(buf)) > 0) out.write(buf, 0, n);\n    data = out.toByteArray();\n  } else {\n    data = result;\n  }\n  if (!data || data.length < 12) return data;\n  var b0 = data[0] & 0xff, b1 = data[1] & 0xff, b2 = data[2] & 0xff, b3 = data[3] & 0xff;\n  var plain = (b0 === 0xff && b1 === 0xd8 && b2 === 0xff) ||\n              (b0 === 0x89 && b1 === 0x50 && b2 === 0x4e && b3 === 0x47) ||\n              (b0 === 0x47 && b1 === 0x49 && b2 === 0x46 && b3 === 0x38) ||\n              (b0 === 0x52 && b1 === 0x49 && b2 === 0x46 && b3 === 0x46 &&\n               (data[8] & 0xff) === 0x57 && (data[9] & 0xff) === 0x45 && (data[10] & 0xff) === 0x42 && (data[11] & 0xff) === 0x50);\n  if (plain) return data;\n  var key = new Packages.java.lang.String(\"f5d965df75336270\").getBytes(\"UTF-8\");\n  var iv = new Packages.java.lang.String(\"97b60394abc2fbe1\").getBytes(\"UTF-8\");\n  var cipher = Packages.javax.crypto.Cipher.getInstance(\"AES/CBC/NoPadding\");\n  cipher.init(2, new Packages.javax.crypto.spec.SecretKeySpec(key, \"AES\"), new Packages.javax.crypto.spec.IvParameterSpec(iv));\n  return cipher.doFinal(data);\n})()"
+  }
+]
