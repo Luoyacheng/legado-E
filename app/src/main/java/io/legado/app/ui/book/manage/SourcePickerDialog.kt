@@ -102,10 +102,17 @@ class SourcePickerDialog : BaseDialogFragment(R.layout.dialog_source_picker),
         toolBar.setOnMenuItemClickListener(this)
         toolBar.inflateMenu(R.menu.source_picker)
         toolBar.menu.applyTint(requireContext())
+        toolBar.menu.findItem(R.id.menu_check_author)
+            ?.isChecked = AppConfig.changeSourceCheckAuthor
     }
 
     override fun onMenuItemClick(item: MenuItem?): Boolean {
         when (item?.itemId) {
+            R.id.menu_check_author -> {
+                AppConfig.changeSourceCheckAuthor = !item.isChecked
+                item.isChecked = !item.isChecked
+            }
+
             R.id.menu_change_source_delay -> NumberPickerDialog(requireContext())
                 .setTitle(getString(R.string.change_source_delay))
                 .setMaxValue(9999)

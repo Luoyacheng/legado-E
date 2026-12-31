@@ -1,0 +1,57 @@
+[
+  {
+    "bookSourceComment": "八叉书库（www.bxsk.net）。支持站内搜索、发现分类与翻页、书籍详情、完整目录及动态正文。\n站内搜索限 5 秒一次并签发 searchid；本源缓存 searchid 10 分钟用于搜索翻页，请勿在 5 秒内连续发起新搜索。\n目录页会在随机位置插入隐藏的诱导章节，本源在 chapterList 中读取页面隐藏样式并剔除。正文由章节页脚本中的令牌向 /conapi.php 发起 POST；令牌失效时自动重取章节页并重试一次。",
+    "bookSourceGroup": "小说",
+    "bookSourceName": "八叉书库",
+    "bookSourceType": 0,
+    "bookSourceUrl": "https://www.bxsk.net",
+    "bookUrlPattern": ".*/novel\\d+/?$",
+    "customOrder": 0,
+    "enabled": true,
+    "enabledCookieJar": true,
+    "enabledExplore": true,
+    "exploreUrl": "[{\"title\":\"最新更新\",\"url\":\"https://www.bxsk.net/latest/{{page==1?'':'index_'+page+'.html'}}\"},{\"title\":\"最新入库\",\"url\":\"https://www.bxsk.net/release/{{page==1?'':'index_'+page+'.html'}}\"},{\"title\":\"热门排行\",\"url\":\"https://www.bxsk.net/popular/{{page==1?'':'index_'+page+'.html'}}\"},{\"title\":\"完本小说\",\"url\":\"https://www.bxsk.net/completed/{{page==1?'':'index_'+page+'.html'}}\"},{\"title\":\"长篇\",\"url\":\"https://www.bxsk.net/booklist1/{{page-1}}.html\"},{\"title\":\"综合\",\"url\":\"https://www.bxsk.net/booklist2/{{page-1}}.html\"},{\"title\":\"武侠\",\"url\":\"https://www.bxsk.net/booklist3/{{page-1}}.html\"},{\"title\":\"历史\",\"url\":\"https://www.bxsk.net/booklist4/{{page-1}}.html\"},{\"title\":\"都市\",\"url\":\"https://www.bxsk.net/booklist5/{{page-1}}.html\"},{\"title\":\"玄幻\",\"url\":\"https://www.bxsk.net/booklist6/{{page-1}}.html\"},{\"title\":\"女生\",\"url\":\"https://www.bxsk.net/booklist7/{{page-1}}.html\"},{\"title\":\"其他\",\"url\":\"https://www.bxsk.net/booklist8/{{page-1}}.html\"},{\"title\":\"现代\",\"url\":\"https://www.bxsk.net/booklist9/{{page-1}}.html\"}]",
+    "lastUpdateTime": 1798442901761,
+    "respondTime": 180000,
+    "ruleBookInfo": {
+      "name": "meta[property=\"og:novel:book_name\"]@content",
+      "author": "meta[property=\"og:novel:author\"]@content",
+      "kind": ".info-chitiet a[itemprop=\"genre\"]@text",
+      "lastChapter": "#new-chapter .list-chapter li:first-child a@text",
+      "intro": ".desc-text@ownText",
+      "updateTime": "meta[property=\"og:novel:update_time\"]@content",
+      "coverUrl": "meta[property=\"og:image\"]@content"
+    },
+    "ruleContent": {
+      "content": "@js:(function () {\n  function readField(block, name) {\n    var re = new RegExp('\"' + name + '\"\\\\s*:\\\\s*(?:\"([^\"]*)\"|(\\\\d+))');\n    var m = block.match(re);\n    if (!m) return \"\";\n    return m[1] !== undefined ? m[1] : m[2];\n  }\n  function requestContent(html) {\n    var start = html.indexOf('$.post(\"/conapi.php\"');\n    if (start < 0) return \"\";\n    var end = html.indexOf('}, \"json\")', start);\n    if (end < 0) return \"\";\n    var block = html.substring(start, end);\n    var keys = [\"url\", \"mobile\", \"isk\", \"novel\", \"chapter\", \"t\", \"n\", \"sign\"];\n    var pairs = [];\n    for (var i = 0; i < keys.length; i++) {\n      var value = readField(block, keys[i]);\n      if (!value && (keys[i] == \"url\" || keys[i] == \"n\" || keys[i] == \"sign\")) return \"\";\n      pairs.push(keys[i] + \"=\" + encodeURIComponent(value));\n    }\n    var options = {\n      method: \"POST\",\n      body: pairs.join(\"&\"),\n      headers: {\n        \"Accept\": \"application/json, text/javascript, */*; q=0.01\",\n        \"Origin\": \"https://www.bxsk.net\",\n        \"Referer\": baseUrl,\n        \"X-Requested-With\": \"XMLHttpRequest\"\n      }\n    };\n    var response = java.connect(\"https://www.bxsk.net/conapi.php,\" + JSON.stringify(options));\n    var raw = response.body();\n    if (!raw) return \"\";\n    try {\n      var data = JSON.parse(raw);\n      if (String(data.success) == \"1\" && data.content) return String(data.content);\n    } catch (e) {}\n    return \"\";\n  }\n  var text = requestContent(String(result));\n  if (!text) {\n    var fresh = java.connect(baseUrl);\n    var freshHtml = fresh.body();\n    if (freshHtml) text = requestContent(String(freshHtml));\n  }\n  return text;\n})()"
+    },
+    "ruleExplore": {
+      "bookList": ".list-thumbnail .one-row .home-truyendecu",
+      "name": "h3[itemprop=\"name\"]@text",
+      "author": ".chi-tiet.chuyen-muc a@text",
+      "bookUrl": "a[itemprop=\"url\"]@href",
+      "coverUrl": "img@src",
+      "kind": ".thumb-inside-item span@text",
+      "lastChapter": ".chi-tiet.tt-status small@ownText",
+      "updateTime": ".chi-tiet.luot-xem:last-child@text"
+    },
+    "ruleSearch": {
+      "bookList": ".list-thumbnail .one-row .home-truyendecu",
+      "name": "h3[itemprop=\"name\"]@text",
+      "author": ".chi-tiet.chuyen-muc a@text",
+      "bookUrl": "a[itemprop=\"url\"]@href",
+      "coverUrl": "img@src",
+      "kind": ".thumb-inside-item span@text",
+      "lastChapter": ".chi-tiet.tt-status small@ownText",
+      "updateTime": ".chi-tiet.chuyen-muc@text"
+    },
+    "ruleToc": {
+      "chapterList": "@js:(function () {\n  var nodes = java.getElements(\"#list-chapter ul.list-chapter > li\");\n  var styleMatch = String(result).match(/ul\\.list-chapter\\s*>\\s*li:nth-child\\((\\d+)\\)\\s*\\{[^}]*left\\s*:\\s*-\\d+px/);\n  if (styleMatch) {\n    var hidden = parseInt(styleMatch[1], 10);\n    if (hidden > 0 && hidden <= nodes.size()) nodes.remove(hidden - 1);\n  }\n  return nodes;\n})()",
+      "chapterName": "a@text",
+      "chapterUrl": "a@href",
+      "nextTocUrl": "#pagination a:contains(Next)@href"
+    },
+    "searchUrl": "@js:(function () {\n  var field = \"bxskSearch\";\n  var now = new Date().getTime();\n  var id = \"\";\n  var pageNo = page ? parseInt(page, 10) : 1;\n  if (pageNo > 1) {\n    var parts = String(source.get(field) || \"\").split(\"\\n\");\n    if (parts.length == 3 && parts[0] == key && now - parseInt(parts[2], 10) < 600000) id = parts[1];\n  }\n  if (!id) {\n    var search = \"https://www.bxsk.net/e/search/index.php?keyboard=\" + encodeURIComponent(key) + \"&show=title,writer,byr&searchget=1\";\n    var response = java.connect(search);\n    var finalUrl = String(response.url());\n    var idMatch = finalUrl.match(/[?&]searchid=(\\d+)/);\n    if (idMatch) {\n      id = idMatch[1];\n      source.put(field, key + \"\\n\" + id + \"\\n\" + now);\n    }\n    if (pageNo == 1 || !id) return finalUrl;\n  }\n  if (pageNo == 1) return \"https://www.bxsk.net/e/search/result/?searchid=\" + id;\n  return \"https://www.bxsk.net/e/search/result/index.php?page=\" + (pageNo - 1) + \"&searchid=\" + id;\n})()",
+    "weight": 0
+  }
+]
